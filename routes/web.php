@@ -60,6 +60,17 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['auth']], 
     // Location Configuration
     Route::get('/locations', [\App\Http\Controllers\Backend\LocationController::class, 'index'])->name('locations.index');
 
+    // Manage Locations
+    Route::resource('divisions', \App\Http\Controllers\Backend\Location\DivisionController::class)->except(['show']);
+    Route::resource('districts', \App\Http\Controllers\Backend\Location\DistrictController::class)->except(['show']);
+    Route::resource('areas', \App\Http\Controllers\Backend\Location\AreaController::class)->except(['show']);
+    Route::resource('unions', \App\Http\Controllers\Backend\Location\UnionController::class)->except(['show']);
+
+    // Location API
+    Route::get('/api/locations/districts/{division}', [\App\Http\Controllers\Backend\Location\LocationApiController::class, 'getDistricts'])->name('api.locations.districts');
+    Route::get('/api/locations/areas/{district}', [\App\Http\Controllers\Backend\Location\LocationApiController::class, 'getAreas'])->name('api.locations.areas');
+    Route::get('/api/locations/unions/{area}', [\App\Http\Controllers\Backend\Location\LocationApiController::class, 'getUnions'])->name('api.locations.unions');
+
     // Login as & Switch back.
     Route::resource('users', UserController::class);
     Route::delete('users/delete/bulk-delete', [UserController::class, 'bulkDelete'])->name('users.bulk-delete');

@@ -9,5 +9,8 @@ class Division extends Model
 {
     use HasFactory;
 
-    protected $guarded = [];
+    public function districts()
+    {
+        return $this->hasMany(District::class);
+    }
 }

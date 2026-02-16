@@ -11,7 +11,7 @@
 
     {!! Hook::applyFilters(UserFilterHook::USER_AFTER_BREADCRUMBS, '') !!}
 
-    @livewire('backend.user.user-manager')
+    @livewire('datatable.user-datatable', ['lazy' => true])
 
     {!! Hook::applyFilters(UserFilterHook::USER_AFTER_TABLE, '') !!}
 </x-layouts.backend-layout>
