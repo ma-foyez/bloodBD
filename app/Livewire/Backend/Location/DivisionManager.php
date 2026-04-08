@@ -48,6 +48,11 @@ class DivisionManager extends Component
         ]);
     }
 
+    public function updatedSearch(): void
+    {
+        $this->resetPage();
+    }
+
     public function create()
     {
         $this->resetInputFields();

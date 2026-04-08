@@ -3,7 +3,7 @@
         <div class="px-5 py-4 sm:px-6 sm:py-5 flex flex-col md:flex-row justify-between items-center gap-3">
             <h2 class="text-xl font-bold">Districts</h2>
             <div class="flex items-center gap-3">
-                <x-inputs.input type="text" wire:model.live="search" placeholder="Search Districts..." />
+                <x-inputs.input type="text" wire:model.live.debounce.400ms="search" placeholder="Search Districts..." />
                 <x-buttons.button wire:click="create" variant="primary">
                     Create District
                 </x-buttons.button>

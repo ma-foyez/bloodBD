@@ -65,8 +65,17 @@ class UnionManager extends Component
         ]);
     }
 
+    public function updatedSearch(): void
+    {
+        $this->resetPage();
+    }
+
     public function getDivisionsProperty()
     {
+        if (! $this->isModalOpen) {
+            return collect();
+        }
+
         return Division::orderBy('name')->get();
     }
 

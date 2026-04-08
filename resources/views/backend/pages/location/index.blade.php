@@ -40,15 +40,15 @@
             </div>
             <div x-show="activeTab === 'district'" class="p-4 rounded-lg bg-gray-50" role="tabpanel"
                 aria-labelledby="district-tab" style="display: none;">
-                @livewire('backend.location.district-manager')
+                @livewire('backend.location.district-manager', ['lazy' => true])
             </div>
             <div x-show="activeTab === 'area'" class="p-4 rounded-lg bg-gray-50" role="tabpanel"
                 aria-labelledby="area-tab" style="display: none;">
-                @livewire('backend.location.area-manager')
+                @livewire('backend.location.area-manager', ['lazy' => true])
             </div>
             <div x-show="activeTab === 'union'" class="p-4 rounded-lg bg-gray-50" role="tabpanel"
                 aria-labelledby="union-tab" style="display: none;">
-                @livewire('backend.location.union-manager')
+                @livewire('backend.location.union-manager', ['lazy' => true])
             </div>
         </div>
     </div>

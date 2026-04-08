@@ -36,6 +36,10 @@ class DistrictManager extends Component
 
     public function getDivisionsProperty()
     {
+        if (! $this->isModalOpen) {
+            return collect();
+        }
+
         return Division::orderBy('name')->get();
     }
 
@@ -54,6 +58,11 @@ class DistrictManager extends Component
         return view('livewire.backend.location.district-manager', [
             'districts' => $districts,
         ]);
+    }
+
+    public function updatedSearch(): void
+    {
+        $this->resetPage();
     }
 
     public function create()
