@@ -1,6 +1,10 @@
-<div class="relative z-50" {{ $attributes->wire('model') }}>
+@php
+    $wireProp = $attributes->wire('model');
+    $propName = ($wireProp instanceof \Livewire\WireDirective) ? $wireProp->value() : null;
+@endphp
+<div>
     <div
-        x-data="{ open: @entangle($attributes->wire('model')) }"
+        @if ($propName) x-data="{ open: $wire.$entangle('{{ $propName }}', true) }" @endif
         x-show="open"
         x-transition:enter="transition ease-out duration-200"
         x-transition:enter-start="opacity-0"
@@ -8,12 +12,13 @@
         x-transition:leave="transition ease-in duration-150"
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
-        class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center"
+        class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center"
         style="display: none;"
+        @click="open = false"
         @keydown.escape.window="open = false"
     >
         <div
-            @click.away="open = false"
+            @click.stop
             class="relative bg-white dark:bg-gray-900 rounded-lg shadow-lg max-w-lg w-full mx-4"
         >
             @isset($header)
@@ -25,7 +30,6 @@
                 </div>
             @endisset
 
-            <!-- If no header, still need to show a close button -->
             @if(!isset($header))
                 <button type="button" class="absolute right-3 top-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200" @click="open=false" title="{{ __('Close') }}">
                     <iconify-icon icon="mdi:close" class="w-5 h-5" />

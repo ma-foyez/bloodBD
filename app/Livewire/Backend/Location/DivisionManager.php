@@ -17,8 +17,8 @@ class DivisionManager extends Component
     public $lon;
     public $is_active = true;
     public $divisionId;
-    public $isModalOpen = 0;
-    public $isViewModalOpen = 0;
+    public bool $isModalOpen = false;
+    public bool $isViewModalOpen = false;
     public $search = '';
     public $viewDivision = [];
 
@@ -54,13 +54,17 @@ class DivisionManager extends Component
         $this->openModal();
     }
 
-    public function openModal()
+    public function openModal(): void
     {
+        $this->isViewModalOpen = false;
+        $this->isDeleteModalOpen = false;
         $this->isModalOpen = true;
     }
 
     public function openViewModal(): void
     {
+        $this->isModalOpen = false;
+        $this->isDeleteModalOpen = false;
         $this->isViewModalOpen = true;
     }
 
@@ -138,9 +142,11 @@ class DivisionManager extends Component
 
     // ... (existing helper methods)
 
-    public function confirmDelete($id)
+    public function confirmDelete($id): void
     {
         $this->deleteId = $id;
+        $this->isModalOpen = false;
+        $this->isViewModalOpen = false;
         $this->isDeleteModalOpen = true;
     }
 

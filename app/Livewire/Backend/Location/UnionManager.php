@@ -23,8 +23,8 @@ class UnionManager extends Component
     public $area_id = '';
     public $is_active = true;
     public $unionId;
-    public $isModalOpen = 0;
-    public $isViewModalOpen = 0;
+    public bool $isModalOpen = false;
+    public bool $isViewModalOpen = false;
     public $search = '';
     public $viewUnion = [];
 
@@ -60,10 +60,14 @@ class UnionManager extends Component
 
         return view('livewire.backend.location.union-manager', [
             'unions' => $unions,
-            'areas' => $areas, // Filtered areas
+            'areas' => $areas,
             'districts' => $districts,
-            'divisions' => Division::orderBy('name')->get(),
         ]);
+    }
+
+    public function getDivisionsProperty()
+    {
+        return Division::orderBy('name')->get();
     }
 
     public function create()
@@ -72,13 +76,17 @@ class UnionManager extends Component
         $this->openModal();
     }
 
-    public function openModal()
+    public function openModal(): void
     {
+        $this->isViewModalOpen = false;
+        $this->isDeleteModalOpen = false;
         $this->isModalOpen = true;
     }
 
     public function openViewModal(): void
     {
+        $this->isModalOpen = false;
+        $this->isDeleteModalOpen = false;
         $this->isViewModalOpen = true;
     }
 
@@ -175,9 +183,11 @@ class UnionManager extends Component
     public $deleteId = null;
     public $isDeleteModalOpen = false;
 
-    public function confirmDelete($id)
+    public function confirmDelete($id): void
     {
         $this->deleteId = $id;
+        $this->isModalOpen = false;
+        $this->isViewModalOpen = false;
         $this->isDeleteModalOpen = true;
     }
 

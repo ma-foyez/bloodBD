@@ -12,18 +12,18 @@
 
 <div
     x-cloak
-    x-show="{{ $modalTrigger }}"
+    x-show="$wire.{{ $modalTrigger }}"
     x-transition.opacity.duration.200ms
-    x-trap.inert.noscroll="{{ $modalTrigger }}"
-    x-on:keydown.esc.window="{{ $modalTrigger }} = false"
-    x-on:click.self="{{ $modalTrigger }} = false"
+    x-trap.inert.noscroll="$wire.{{ $modalTrigger }}"
+    x-on:keydown.esc.window="$wire.$set('{{ $modalTrigger }}', false)"
+    x-on:click.self="$wire.$set('{{ $modalTrigger }}', false)"
     class="fixed inset-0 z-50 flex items-center justify-center bg-black/20 p-4 backdrop-blur-md"
     role="dialog"
     aria-modal="true"
     aria-labelledby="{{ $id }}-title"
 >
     <div
-        x-show="{{ $modalTrigger }}"
+        x-show="$wire.{{ $modalTrigger }}"
         x-transition:enter="transition ease-out duration-200 delay-100 motion-reduce:transition-opacity"
         x-transition:enter-start="opacity-0 scale-50"
         x-transition:enter-end="opacity-100 scale-100"
@@ -37,7 +37,7 @@
             </div>
             <h3 id="{{ $id }}-title" class="font-semibold tracking-wide text-gray-700 dark:text-white">{{ $title }}</h3>
             <button
-                x-on:click="{{ $modalTrigger }} = false"
+                x-on:click="$wire.$set('{{ $modalTrigger }}', false)"
                 aria-label="close modal"
                 class="text-gray-400 hover:bg-gray-200 hover:text-gray-700 rounded-md p-1 dark:hover:bg-gray-600 dark:hover:text-white"
             >
@@ -53,7 +53,7 @@
             @if($wireClick)
                 <button
                     type="button"
-                    x-on:click="{{ $modalTrigger }} = false"
+                    x-on:click="$wire.$set('{{ $modalTrigger }}', false)"
                     class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700"
                 >
                     {{ $cancelButtonText }}
@@ -61,7 +61,7 @@
                 <button
                     type="button"
                     wire:click="{{ $wireClick }}"
-                    x-on:click="{{ $modalTrigger }} = false"
+                    x-on:click="$wire.$set('{{ $modalTrigger }}', false)"
                     class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-md hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-300 dark:focus:ring-red-800"
                 >
                     {{ $confirmButtonText }}
@@ -72,7 +72,7 @@
                     @csrf
                     <button
                         type="button"
-                        x-on:click="{{ $modalTrigger }} = false"
+                        x-on:click="$wire.$set('{{ $modalTrigger }}', false)"
                         class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700"
                     >
                         {{ $cancelButtonText }}

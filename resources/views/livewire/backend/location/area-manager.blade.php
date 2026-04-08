@@ -62,7 +62,7 @@
 
         <div class="space-y-4">
             <div wire:key="division-select-{{ $areaId ?? 'create' }}">
-                <x-inputs.combobox name="division_id" label="Division" :options="$divisions->pluck('name', 'id')" :selected="$division_id"
+                <x-inputs.combobox name="division_id" label="Division" :options="$this->divisions->pluck('name', 'id')" :selected="$division_id"
                     searchable="true" x-on:combobox-change="$wire.set('division_id', $event.detail.value)"
                     placeholder="Select Division" />
             </div>

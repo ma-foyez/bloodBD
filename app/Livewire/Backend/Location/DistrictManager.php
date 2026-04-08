@@ -19,8 +19,8 @@ class DistrictManager extends Component
     public $division_id;
     public $is_active = true;
     public $districtId;
-    public $isModalOpen = 0;
-    public $isViewModalOpen = 0;
+    public bool $isModalOpen = false;
+    public bool $isViewModalOpen = false;
     public $search = '';
     public $viewDistrict = [];
 
@@ -62,13 +62,17 @@ class DistrictManager extends Component
         $this->openModal();
     }
 
-    public function openModal()
+    public function openModal(): void
     {
+        $this->isViewModalOpen = false;
+        $this->isDeleteModalOpen = false;
         $this->isModalOpen = true;
     }
 
     public function openViewModal(): void
     {
+        $this->isModalOpen = false;
+        $this->isDeleteModalOpen = false;
         $this->isViewModalOpen = true;
     }
 
@@ -148,9 +152,11 @@ class DistrictManager extends Component
     public $deleteId = null;
     public $isDeleteModalOpen = false;
 
-    public function confirmDelete($id)
+    public function confirmDelete($id): void
     {
         $this->deleteId = $id;
+        $this->isModalOpen = false;
+        $this->isViewModalOpen = false;
         $this->isDeleteModalOpen = true;
     }
 
