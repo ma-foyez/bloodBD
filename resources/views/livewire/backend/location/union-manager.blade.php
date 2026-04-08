@@ -1,4 +1,4 @@
-<div x-data="{ open: @entangle('isModalOpen'), isDeleteModalOpen: @entangle('isDeleteModalOpen') }">
+<div>
     <div class="rounded-md border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
         <div class="px-5 py-4 sm:px-6 sm:py-5 flex flex-col md:flex-row justify-between items-center gap-3">
             <h2 class="text-xl font-bold">Unions</h2>
@@ -10,13 +10,6 @@
             </div>
         </div>
 
-        @if (session()->has('message'))
-            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative mx-5 mb-4"
-                role="alert">
-                <span class="block sm:inline">{{ session('message') }}</span>
-            </div>
-        @endif
-
         <div class="table-responsive">
             <table class="table">
                 <thead class="table-thead">
@@ -24,6 +17,7 @@
                         <th class="table-thead-th">Area</th>
                         <th class="table-thead-th">Name</th>
                         <th class="table-thead-th">BN Name</th>
+                        <th class="table-thead-th">Status</th>
                         <th class="table-thead-th text-right">Action</th>
                     </tr>
                 </thead>
@@ -33,8 +27,16 @@
                             <td class="table-td">{{ $union->area->name ?? 'N/A' }}</td>
                             <td class="table-td">{{ $union->name }}</td>
                             <td class="table-td">{{ $union->bn_name }}</td>
+                            <td class="table-td">
+                                <span
+                                    class="inline-flex rounded-full px-2 py-1 text-xs font-medium {{ $union->is_active ? 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-300' : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300' }}">
+                                    {{ $union->is_active ? 'Active' : 'Inactive' }}
+                                </span>
+                            </td>
                             <td class="table-td text-right">
                                 <div class="flex items-center justify-end gap-2">
+                                    <x-buttons.button wire:click="view({{ $union->id }})" variant="secondary"
+                                        size="sm">View</x-buttons.button>
                                     <x-buttons.button wire:click="edit({{ $union->id }})" variant="info"
                                         size="sm">Edit</x-buttons.button>
                                     <x-buttons.button wire:click="confirmDelete({{ $union->id }})" variant="danger"
@@ -109,11 +111,38 @@
             @error('url')
                 <span class="text-red-500 text-xs">{{ $message }}</span>
             @enderror
+
+            <div class="flex items-center gap-2">
+                <input id="union-is-active" type="checkbox" wire:model="is_active" class="form-checkbox">
+                <label for="union-is-active" class="text-sm text-gray-700 dark:text-gray-300">Active</label>
+            </div>
         </div>
 
         <x-slot name="footer">
             <x-buttons.button wire:click="closeModal" variant="secondary">Cancel</x-buttons.button>
             <x-buttons.button wire:click="store" variant="primary">Save</x-buttons.button>
+        </x-slot>
+    </x-modal.modal>
+
+    <x-modal.modal wire:model="isViewModalOpen">
+        <x-slot name="header">
+            View Union
+        </x-slot>
+
+        <div class="space-y-3 text-sm text-gray-700 dark:text-gray-200">
+            <p><span class="font-semibold">Division:</span> {{ $viewUnion['division'] ?? '-' }}</p>
+            <p><span class="font-semibold">District:</span> {{ $viewUnion['district'] ?? '-' }}</p>
+            <p><span class="font-semibold">Area:</span> {{ $viewUnion['area'] ?? '-' }}</p>
+            <p><span class="font-semibold">Name:</span> {{ $viewUnion['name'] ?? '-' }}</p>
+            <p><span class="font-semibold">BN Name:</span> {{ $viewUnion['bn_name'] ?? '-' }}</p>
+            <p><span class="font-semibold">URL:</span> {{ $viewUnion['url'] ?? '-' }}</p>
+            <p><span class="font-semibold">Latitude:</span> {{ $viewUnion['lat'] ?? '-' }}</p>
+            <p><span class="font-semibold">Longitude:</span> {{ $viewUnion['lon'] ?? '-' }}</p>
+            <p><span class="font-semibold">Status:</span> {{ ($viewUnion['is_active'] ?? false) ? 'Active' : 'Inactive' }}</p>
+        </div>
+
+        <x-slot name="footer">
+            <x-buttons.button wire:click="closeViewModal" variant="secondary">Close</x-buttons.button>
         </x-slot>
     </x-modal.modal>
 

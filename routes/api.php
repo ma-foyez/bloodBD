@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/translations/{lang}', function (string $lang) {
     $path = resource_path("lang/{$lang}.json");
 
-    if (!file_exists($path)) {
+    if (! file_exists($path)) {
         return response()->json(['error' => 'Language not found'], 404);
     }
 
@@ -52,9 +52,19 @@ Route::prefix('auth')->group(function () {
 // Location Routes (Public)
 Route::prefix('locations')->group(function () {
     Route::get('/divisions', [\App\Http\Controllers\Api\LocationController::class, 'getDivisions']);
-    Route::get('/districts/{divisionId}', [\App\Http\Controllers\Api\LocationController::class, 'getDistricts']);
-    Route::get('/areas/{districtId}', [\App\Http\Controllers\Api\LocationController::class, 'getAreas']);
-    Route::get('/unions/{areaId}', [\App\Http\Controllers\Api\LocationController::class, 'getUnions']);
+    Route::get('/districts', [\App\Http\Controllers\Api\LocationController::class, 'getDistricts']);
+    Route::get('/areas', [\App\Http\Controllers\Api\LocationController::class, 'getAreas']);
+    Route::get('/unions', [\App\Http\Controllers\Api\LocationController::class, 'getUnions']);
+
+    Route::get('/districts-by-division/{divisionId}', [\App\Http\Controllers\Api\LocationController::class, 'getDistrictsByDivision']);
+    Route::get('/areas-by-district/{districtId}', [\App\Http\Controllers\Api\LocationController::class, 'getAreasByDistrict']);
+    Route::get('/unions-by-area/{areaId}', [\App\Http\Controllers\Api\LocationController::class, 'getUnionsByArea']);
+
+    // Compatibility aliases.
+    Route::get('/divisitions', [\App\Http\Controllers\Api\LocationController::class, 'getDivisition']);
+    Route::get('/districts/{divisionId}', [\App\Http\Controllers\Api\LocationController::class, 'getDistrictsByDivision']);
+    Route::get('/areas/{districtId}', [\App\Http\Controllers\Api\LocationController::class, 'getAreaByDistricts']);
+    Route::get('/unions/{areaId}', [\App\Http\Controllers\Api\LocationController::class, 'getUnionbyArea']);
 });
 
 // Protected API routes

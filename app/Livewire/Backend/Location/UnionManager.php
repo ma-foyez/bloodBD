@@ -13,13 +13,20 @@ class UnionManager extends Component
 {
     use WithPagination;
 
-    public $name, $bn_name, $url, $lat, $lon;
+    public $name;
+    public $bn_name;
+    public $url;
+    public $lat;
+    public $lon;
     public $division_id = '';
     public $district_id = '';
     public $area_id = '';
+    public $is_active = true;
     public $unionId;
     public $isModalOpen = 0;
+    public $isViewModalOpen = 0;
     public $search = '';
+    public $viewUnion = [];
 
     protected $rules = [
         'area_id' => 'required',
@@ -28,32 +35,34 @@ class UnionManager extends Component
         'url' => 'nullable|string|max:255',
         'lat' => 'nullable|string|max:255',
         'lon' => 'nullable|string|max:255',
+        'is_active' => 'boolean',
     ];
 
     public function render()
     {
         $unions = Union::with('area')
-            ->where('name', 'like', '%' . $this->search . '%')
-            ->orWhere('bn_name', 'like', '%' . $this->search . '%')
-            ->orWhere('bn_name', 'like', '%' . $this->search . '%')
+            ->when($this->search, function ($query) {
+                $query->where(function ($subQuery) {
+                    $subQuery->where('name', 'like', '%' . $this->search . '%')
+                        ->orWhere('bn_name', 'like', '%' . $this->search . '%');
+                });
+            })
             ->orderBy('area_id')
             ->paginate(10);
 
-
-
         $districts = $this->division_id
-            ? District::where('division_id', $this->division_id)->get()
+            ? District::where('division_id', $this->division_id)->orderBy('name')->get()
             : [];
 
         $areas = $this->district_id
-            ? Area::where('district_id', $this->district_id)->get()
+            ? Area::where('district_id', $this->district_id)->orderBy('name')->get()
             : [];
 
         return view('livewire.backend.location.union-manager', [
             'unions' => $unions,
             'areas' => $areas, // Filtered areas
             'districts' => $districts,
-            'divisions' => Division::all(),
+            'divisions' => Division::orderBy('name')->get(),
         ]);
     }
 
@@ -68,9 +77,20 @@ class UnionManager extends Component
         $this->isModalOpen = true;
     }
 
+    public function openViewModal(): void
+    {
+        $this->isViewModalOpen = true;
+    }
+
     public function closeModal()
     {
         $this->isModalOpen = false;
+    }
+
+    public function closeViewModal(): void
+    {
+        $this->isViewModalOpen = false;
+        $this->viewUnion = [];
     }
 
     private function resetInputFields()
@@ -83,6 +103,7 @@ class UnionManager extends Component
         $this->division_id = '';
         $this->district_id = '';
         $this->area_id = '';
+        $this->is_active = true;
         $this->unionId = null;
     }
 
@@ -97,9 +118,8 @@ class UnionManager extends Component
             'url' => $this->url,
             'lat' => $this->lat,
             'lon' => $this->lon,
+            'is_active' => (bool) $this->is_active,
         ]);
-
-        session()->flash('message', $this->unionId ? 'Union Updated Successfully.' : 'Union Created Successfully.');
 
         $this->closeModal();
         $this->resetInputFields();
@@ -128,8 +148,28 @@ class UnionManager extends Component
         $this->url = $union->url;
         $this->lat = $union->lat;
         $this->lon = $union->lon;
+        $this->is_active = (bool) $union->is_active;
 
         $this->openModal();
+    }
+
+    public function view(int $id): void
+    {
+        $union = Union::with('area.district.division')->findOrFail($id);
+
+        $this->viewUnion = [
+            'division' => $union->area?->district?->division?->name,
+            'district' => $union->area?->district?->name,
+            'area' => $union->area?->name,
+            'name' => $union->name,
+            'bn_name' => $union->bn_name,
+            'url' => $union->url,
+            'lat' => $union->lat,
+            'lon' => $union->lon,
+            'is_active' => (bool) $union->is_active,
+        ];
+
+        $this->openViewModal();
     }
 
     public $deleteId = null;
@@ -145,7 +185,6 @@ class UnionManager extends Component
     {
         if ($this->deleteId) {
             Union::find($this->deleteId)->delete();
-            session()->flash('message', 'Union Deleted Successfully.');
             $this->deleteId = null;
             $this->isDeleteModalOpen = false;
         }

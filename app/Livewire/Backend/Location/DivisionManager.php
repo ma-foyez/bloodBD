@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Backend\Location;
 
-use App\Http\Controllers\Controller;
 use App\Models\Division;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -11,10 +10,17 @@ class DivisionManager extends Component
 {
     use WithPagination;
 
-    public $name, $bn_name, $url, $lat, $lon;
+    public $name;
+    public $bn_name;
+    public $url;
+    public $lat;
+    public $lon;
+    public $is_active = true;
     public $divisionId;
     public $isModalOpen = 0;
+    public $isViewModalOpen = 0;
     public $search = '';
+    public $viewDivision = [];
 
     protected $rules = [
         'name' => 'required|string|max:255',
@@ -22,12 +28,19 @@ class DivisionManager extends Component
         'url' => 'nullable|string|max:255',
         'lat' => 'nullable|string|max:255',
         'lon' => 'nullable|string|max:255',
+        'is_active' => 'boolean',
     ];
 
     public function render()
     {
-        $divisions = Division::where('name', 'like', '%' . $this->search . '%')
-            ->orWhere('bn_name', 'like', '%' . $this->search . '%')
+        $divisions = Division::query()
+            ->when($this->search, function ($query) {
+                $query->where(function ($subQuery) {
+                    $subQuery->where('name', 'like', '%' . $this->search . '%')
+                        ->orWhere('bn_name', 'like', '%' . $this->search . '%');
+                });
+            })
+            ->orderBy('name')
             ->paginate(10);
 
         return view('livewire.backend.location.division-manager', [
@@ -46,9 +59,20 @@ class DivisionManager extends Component
         $this->isModalOpen = true;
     }
 
+    public function openViewModal(): void
+    {
+        $this->isViewModalOpen = true;
+    }
+
     public function closeModal()
     {
         $this->isModalOpen = false;
+    }
+
+    public function closeViewModal(): void
+    {
+        $this->isViewModalOpen = false;
+        $this->viewDivision = [];
     }
 
     private function resetInputFields()
@@ -58,6 +82,7 @@ class DivisionManager extends Component
         $this->url = '';
         $this->lat = '';
         $this->lon = '';
+        $this->is_active = true;
         $this->divisionId = null;
     }
 
@@ -71,9 +96,8 @@ class DivisionManager extends Component
             'url' => $this->url,
             'lat' => $this->lat,
             'lon' => $this->lon,
+            'is_active' => (bool) $this->is_active,
         ]);
-
-        session()->flash('message', $this->divisionId ? 'Division Updated Successfully.' : 'Division Created Successfully.');
 
         $this->closeModal();
         $this->resetInputFields();
@@ -88,8 +112,25 @@ class DivisionManager extends Component
         $this->url = $division->url;
         $this->lat = $division->lat;
         $this->lon = $division->lon;
+        $this->is_active = (bool) $division->is_active;
 
         $this->openModal();
+    }
+
+    public function view(int $id): void
+    {
+        $division = Division::findOrFail($id);
+
+        $this->viewDivision = [
+            'name' => $division->name,
+            'bn_name' => $division->bn_name,
+            'url' => $division->url,
+            'lat' => $division->lat,
+            'lon' => $division->lon,
+            'is_active' => (bool) $division->is_active,
+        ];
+
+        $this->openViewModal();
     }
 
     public $deleteId = null;
@@ -107,7 +148,6 @@ class DivisionManager extends Component
     {
         if ($this->deleteId) {
             Division::find($this->deleteId)->delete();
-            session()->flash('message', 'Division Deleted Successfully.');
             $this->deleteId = null;
             $this->isDeleteModalOpen = false;
         }

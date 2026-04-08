@@ -1,4 +1,4 @@
-<div x-data="{ open: @entangle('isModalOpen'), isDeleteModalOpen: @entangle('isDeleteModalOpen') }">
+<div>
     <div class="rounded-md border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
         <div class="px-5 py-4 sm:px-6 sm:py-5 flex flex-col md:flex-row justify-between items-center gap-3">
             <h2 class="text-xl font-bold">Districts</h2>
@@ -10,13 +10,6 @@
             </div>
         </div>
 
-        @if (session()->has('message'))
-            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative mx-5 mb-4"
-                role="alert">
-                <span class="block sm:inline">{{ session('message') }}</span>
-            </div>
-        @endif
-
         <div class="table-responsive">
             <table class="table">
                 <thead class="table-thead">
@@ -24,6 +17,7 @@
                         <th class="table-thead-th">Division</th>
                         <th class="table-thead-th">Name</th>
                         <th class="table-thead-th">BN Name</th>
+                        <th class="table-thead-th">Status</th>
                         <th class="table-thead-th text-right">Action</th>
                     </tr>
                 </thead>
@@ -33,8 +27,16 @@
                             <td class="table-td">{{ $district->division->name ?? 'N/A' }}</td>
                             <td class="table-td">{{ $district->name }}</td>
                             <td class="table-td">{{ $district->bn_name }}</td>
+                            <td class="table-td">
+                                <span
+                                    class="inline-flex rounded-full px-2 py-1 text-xs font-medium {{ $district->is_active ? 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-300' : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300' }}">
+                                    {{ $district->is_active ? 'Active' : 'Inactive' }}
+                                </span>
+                            </td>
                             <td class="table-td text-right">
                                 <div class="flex items-center justify-end gap-2">
+                                    <x-buttons.button wire:click="view({{ $district->id }})" variant="secondary"
+                                        size="sm">View</x-buttons.button>
                                     <x-buttons.button wire:click="edit({{ $district->id }})" variant="info"
                                         size="sm">Edit</x-buttons.button>
                                     <x-buttons.button wire:click="confirmDelete({{ $district->id }})" variant="danger"
@@ -60,7 +62,7 @@
 
         <div class="space-y-4">
             <div wire:key="division-select-{{ $districtId ?? 'create' }}">
-                <x-inputs.combobox name="division_id" label="Division" :options="$divisions->pluck('name', 'id')" :selected="$division_id"
+                <x-inputs.combobox name="division_id" label="Division" :options="$this->divisions->pluck('name', 'id')" :selected="$division_id"
                     searchable="true" x-on:combobox-change="$wire.set('division_id', $event.detail.value)" required />
                 @error('division_id')
                     <span class="text-red-500 text-xs">{{ $message }}</span>
@@ -96,11 +98,36 @@
             @error('url')
                 <span class="text-red-500 text-xs">{{ $message }}</span>
             @enderror
+
+            <div class="flex items-center gap-2">
+                <input id="district-is-active" type="checkbox" wire:model="is_active" class="form-checkbox">
+                <label for="district-is-active" class="text-sm text-gray-700 dark:text-gray-300">Active</label>
+            </div>
         </div>
 
         <x-slot name="footer">
             <x-buttons.button wire:click="closeModal" variant="secondary">Cancel</x-buttons.button>
             <x-buttons.button wire:click="store" variant="primary">Save</x-buttons.button>
+        </x-slot>
+    </x-modal.modal>
+
+    <x-modal.modal wire:model="isViewModalOpen">
+        <x-slot name="header">
+            View District
+        </x-slot>
+
+        <div class="space-y-3 text-sm text-gray-700 dark:text-gray-200">
+            <p><span class="font-semibold">Division:</span> {{ $viewDistrict['division'] ?? '-' }}</p>
+            <p><span class="font-semibold">Name:</span> {{ $viewDistrict['name'] ?? '-' }}</p>
+            <p><span class="font-semibold">BN Name:</span> {{ $viewDistrict['bn_name'] ?? '-' }}</p>
+            <p><span class="font-semibold">URL:</span> {{ $viewDistrict['url'] ?? '-' }}</p>
+            <p><span class="font-semibold">Latitude:</span> {{ $viewDistrict['lat'] ?? '-' }}</p>
+            <p><span class="font-semibold">Longitude:</span> {{ $viewDistrict['lon'] ?? '-' }}</p>
+            <p><span class="font-semibold">Status:</span> {{ ($viewDistrict['is_active'] ?? false) ? 'Active' : 'Inactive' }}</p>
+        </div>
+
+        <x-slot name="footer">
+            <x-buttons.button wire:click="closeViewModal" variant="secondary">Close</x-buttons.button>
         </x-slot>
     </x-modal.modal>
 

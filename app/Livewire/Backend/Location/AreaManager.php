@@ -12,12 +12,19 @@ class AreaManager extends Component
 {
     use WithPagination;
 
-    public $name, $bn_name, $url, $lat, $lon;
+    public $name;
+    public $bn_name;
+    public $url;
+    public $lat;
+    public $lon;
     public $division_id = '';
     public $district_id = '';
+    public $is_active = true;
     public $areaId;
     public $isModalOpen = 0;
+    public $isViewModalOpen = 0;
     public $search = '';
+    public $viewArea = [];
 
     protected $rules = [
         'district_id' => 'required',
@@ -26,25 +33,29 @@ class AreaManager extends Component
         'url' => 'nullable|string|max:255',
         'lat' => 'nullable|string|max:255',
         'lon' => 'nullable|string|max:255',
+        'is_active' => 'boolean',
     ];
 
     public function render()
     {
         $areas = Area::with('district')
-            ->where('name', 'like', '%' . $this->search . '%')
-            ->orWhere('bn_name', 'like', '%' . $this->search . '%')
-            ->orWhere('bn_name', 'like', '%' . $this->search . '%')
+            ->when($this->search, function ($query) {
+                $query->where(function ($subQuery) {
+                    $subQuery->where('name', 'like', '%' . $this->search . '%')
+                        ->orWhere('bn_name', 'like', '%' . $this->search . '%');
+                });
+            })
             ->orderBy('district_id')
             ->paginate(10);
 
         $districts = $this->division_id
-            ? District::where('division_id', $this->division_id)->get()
+            ? District::where('division_id', $this->division_id)->orderBy('name')->get()
             : [];
 
         return view('livewire.backend.location.area-manager', [
             'areas' => $areas,
             'districts' => $districts,
-            'divisions' => Division::all(),
+            'divisions' => Division::orderBy('name')->get(),
         ]);
     }
 
@@ -59,9 +70,20 @@ class AreaManager extends Component
         $this->isModalOpen = true;
     }
 
+    public function openViewModal(): void
+    {
+        $this->isViewModalOpen = true;
+    }
+
     public function closeModal()
     {
         $this->isModalOpen = false;
+    }
+
+    public function closeViewModal(): void
+    {
+        $this->isViewModalOpen = false;
+        $this->viewArea = [];
     }
 
     private function resetInputFields()
@@ -73,6 +95,7 @@ class AreaManager extends Component
         $this->lon = '';
         $this->division_id = '';
         $this->district_id = '';
+        $this->is_active = true;
         $this->areaId = null;
     }
 
@@ -87,9 +110,8 @@ class AreaManager extends Component
             'url' => $this->url,
             'lat' => $this->lat,
             'lon' => $this->lon,
+            'is_active' => (bool) $this->is_active,
         ]);
-
-        session()->flash('message', $this->areaId ? 'Area Updated Successfully.' : 'Area Created Successfully.');
 
         $this->closeModal();
         $this->resetInputFields();
@@ -111,8 +133,27 @@ class AreaManager extends Component
         $this->url = $area->url;
         $this->lat = $area->lat;
         $this->lon = $area->lon;
+        $this->is_active = (bool) $area->is_active;
 
         $this->openModal();
+    }
+
+    public function view(int $id): void
+    {
+        $area = Area::with('district.division')->findOrFail($id);
+
+        $this->viewArea = [
+            'division' => $area->district?->division?->name,
+            'district' => $area->district?->name,
+            'name' => $area->name,
+            'bn_name' => $area->bn_name,
+            'url' => $area->url,
+            'lat' => $area->lat,
+            'lon' => $area->lon,
+            'is_active' => (bool) $area->is_active,
+        ];
+
+        $this->openViewModal();
     }
 
     public $deleteId = null;
@@ -128,7 +169,6 @@ class AreaManager extends Component
     {
         if ($this->deleteId) {
             Area::find($this->deleteId)->delete();
-            session()->flash('message', 'Area Deleted Successfully.');
             $this->deleteId = null;
             $this->isDeleteModalOpen = false;
         }

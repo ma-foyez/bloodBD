@@ -11,11 +11,18 @@ class DistrictManager extends Component
 {
     use WithPagination;
 
-    public $name, $bn_name, $url, $lat, $lon;
+    public $name;
+    public $bn_name;
+    public $url;
+    public $lat;
+    public $lon;
     public $division_id;
+    public $is_active = true;
     public $districtId;
     public $isModalOpen = 0;
+    public $isViewModalOpen = 0;
     public $search = '';
+    public $viewDistrict = [];
 
     protected $rules = [
         'division_id' => 'required',
@@ -24,20 +31,28 @@ class DistrictManager extends Component
         'url' => 'nullable|string|max:255',
         'lat' => 'nullable|string|max:255',
         'lon' => 'nullable|string|max:255',
+        'is_active' => 'boolean',
     ];
+
+    public function getDivisionsProperty()
+    {
+        return Division::orderBy('name')->get();
+    }
 
     public function render()
     {
         $districts = District::with('division')
-            ->where('name', 'like', '%' . $this->search . '%')
-            ->orWhere('bn_name', 'like', '%' . $this->search . '%')
-            ->orWhere('bn_name', 'like', '%' . $this->search . '%')
+            ->when($this->search, function ($query) {
+                $query->where(function ($subQuery) {
+                    $subQuery->where('name', 'like', '%' . $this->search . '%')
+                        ->orWhere('bn_name', 'like', '%' . $this->search . '%');
+                });
+            })
             ->orderBy('division_id')
             ->paginate(10);
 
         return view('livewire.backend.location.district-manager', [
             'districts' => $districts,
-            'divisions' => Division::all(),
         ]);
     }
 
@@ -52,9 +67,20 @@ class DistrictManager extends Component
         $this->isModalOpen = true;
     }
 
+    public function openViewModal(): void
+    {
+        $this->isViewModalOpen = true;
+    }
+
     public function closeModal()
     {
         $this->isModalOpen = false;
+    }
+
+    public function closeViewModal(): void
+    {
+        $this->isViewModalOpen = false;
+        $this->viewDistrict = [];
     }
 
     private function resetInputFields()
@@ -65,6 +91,7 @@ class DistrictManager extends Component
         $this->lat = '';
         $this->lon = '';
         $this->division_id = '';
+        $this->is_active = true;
         $this->districtId = null;
     }
 
@@ -79,9 +106,8 @@ class DistrictManager extends Component
             'url' => $this->url,
             'lat' => $this->lat,
             'lon' => $this->lon,
+            'is_active' => (bool) $this->is_active,
         ]);
-
-        session()->flash('message', $this->districtId ? 'District Updated Successfully.' : 'District Created Successfully.');
 
         $this->closeModal();
         $this->resetInputFields();
@@ -97,8 +123,26 @@ class DistrictManager extends Component
         $this->url = $district->url;
         $this->lat = $district->lat;
         $this->lon = $district->lon;
+        $this->is_active = (bool) $district->is_active;
 
         $this->openModal();
+    }
+
+    public function view(int $id): void
+    {
+        $district = District::with('division')->findOrFail($id);
+
+        $this->viewDistrict = [
+            'division' => $district->division?->name,
+            'name' => $district->name,
+            'bn_name' => $district->bn_name,
+            'url' => $district->url,
+            'lat' => $district->lat,
+            'lon' => $district->lon,
+            'is_active' => (bool) $district->is_active,
+        ];
+
+        $this->openViewModal();
     }
 
     public $deleteId = null;
@@ -114,7 +158,6 @@ class DistrictManager extends Component
     {
         if ($this->deleteId) {
             District::find($this->deleteId)->delete();
-            session()->flash('message', 'District Deleted Successfully.');
             $this->deleteId = null;
             $this->isDeleteModalOpen = false;
         }

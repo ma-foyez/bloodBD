@@ -1,4 +1,4 @@
-<div x-data="{ open: @entangle('isModalOpen'), isDeleteModalOpen: @entangle('isDeleteModalOpen') }">
+<div>
     <div class="rounded-md border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
         <div class="px-5 py-4 sm:px-6 sm:py-5 flex flex-col md:flex-row justify-between items-center gap-3">
             <h2 class="text-xl font-bold">Divisions</h2>
@@ -10,13 +10,6 @@
             </div>
         </div>
 
-        @if (session()->has('message'))
-            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative mx-5 mb-4"
-                role="alert">
-                <span class="block sm:inline">{{ session('message') }}</span>
-            </div>
-        @endif
-
         <div class="table-responsive">
             <table class="table">
                 <thead class="table-thead">
@@ -24,6 +17,7 @@
                         <th class="table-thead-th">Name</th>
                         <th class="table-thead-th">BN Name</th>
                         <th class="table-thead-th">URL</th>
+                        <th class="table-thead-th">Status</th>
                         <th class="table-thead-th text-right">Action</th>
                     </tr>
                 </thead>
@@ -33,8 +27,18 @@
                             <td class="table-td">{{ $division->name }}</td>
                             <td class="table-td">{{ $division->bn_name }}</td>
                             <td class="table-td">{{ $division->url }}</td>
+                            <td class="table-td">
+                                <span
+                                    class="inline-flex rounded-full px-2 py-1 text-xs font-medium {{ $division->is_active ? 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-300' : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300' }}">
+                                    {{ $division->is_active ? 'Active' : 'Inactive' }}
+                                </span>
+                            </td>
                             <td class="table-td text-right">
                                 <div class="flex items-center justify-end gap-2">
+                                    <x-buttons.button wire:click="view({{ $division->id }})" variant="secondary"
+                                        size="sm">
+                                        View
+                                    </x-buttons.button>
                                     <x-buttons.button wire:click="edit({{ $division->id }})" variant="info"
                                         size="sm">
                                         Edit
@@ -92,6 +96,11 @@
             @error('url')
                 <span class="text-red-500 text-xs">{{ $message }}</span>
             @enderror
+
+            <div class="flex items-center gap-2">
+                <input id="division-is-active" type="checkbox" wire:model="is_active" class="form-checkbox">
+                <label for="division-is-active" class="text-sm text-gray-700 dark:text-gray-300">Active</label>
+            </div>
         </div>
 
         <x-slot name="footer">
@@ -100,6 +109,27 @@
             </x-buttons.button>
             <x-buttons.button wire:click="store" variant="primary">
                 Save
+            </x-buttons.button>
+        </x-slot>
+    </x-modal.modal>
+
+    <x-modal.modal wire:model="isViewModalOpen">
+        <x-slot name="header">
+            View Division
+        </x-slot>
+
+        <div class="space-y-3 text-sm text-gray-700 dark:text-gray-200">
+            <p><span class="font-semibold">Name:</span> {{ $viewDivision['name'] ?? '-' }}</p>
+            <p><span class="font-semibold">BN Name:</span> {{ $viewDivision['bn_name'] ?? '-' }}</p>
+            <p><span class="font-semibold">URL:</span> {{ $viewDivision['url'] ?? '-' }}</p>
+            <p><span class="font-semibold">Latitude:</span> {{ $viewDivision['lat'] ?? '-' }}</p>
+            <p><span class="font-semibold">Longitude:</span> {{ $viewDivision['lon'] ?? '-' }}</p>
+            <p><span class="font-semibold">Status:</span> {{ ($viewDivision['is_active'] ?? false) ? 'Active' : 'Inactive' }}</p>
+        </div>
+
+        <x-slot name="footer">
+            <x-buttons.button wire:click="closeViewModal" variant="secondary">
+                Close
             </x-buttons.button>
         </x-slot>
     </x-modal.modal>

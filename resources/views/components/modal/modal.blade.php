@@ -1,5 +1,6 @@
-<div class="relative z-50">
+<div class="relative z-50" {{ $attributes->wire('model') }}>
     <div
+        x-data="{ open: @entangle($attributes->wire('model')) }"
         x-show="open"
         x-transition:enter="transition ease-out duration-200"
         x-transition:enter-start="opacity-0"
